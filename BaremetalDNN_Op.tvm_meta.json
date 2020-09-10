@@ -1,0 +1,50 @@
+{
+  "tvm_version": "0.1.0", 
+  "func_info": {
+    "fuse_reshape_1": {
+      "name": "", 
+      "arg_types": [
+        "handle", 
+        "handle", 
+        "int32"
+      ], 
+      "thread_axis_tags": []
+    }, 
+    "fuse_conv2d_1": {
+      "name": "", 
+      "arg_types": [
+        "handle", 
+        "handle", 
+        "int32"
+      ], 
+      "thread_axis_tags": []
+    }, 
+    "fuse_conv2d_relu_5": {
+      "name": "", 
+      "arg_types": [
+        "handle", 
+        "handle", 
+        "int32"
+      ], 
+      "thread_axis_tags": []
+    }, 
+    "fuse_conv2d_relu_3": {
+      "name": "", 
+      "arg_types": [
+        "handle", 
+        "handle", 
+        "int32"
+      ], 
+      "thread_axis_tags": []
+    }, 
+    "fuse_conv2d_relu_4": {
+      "name": "", 
+      "arg_types": [
+        "handle", 
+        "handle", 
+        "int32"
+      ], 
+      "thread_axis_tags": []
+    }
+  }
+}
