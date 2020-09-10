@@ -6,7 +6,7 @@
 void BaremetalDNN_model_wraper() {
 	cnpy::npz_t model = cnpy::npz_load("BaremetalDNN_model.npz");
 	auto* golden_out = model["golden_out"].data<float>();
-	float* ret = (float*) new float[1][7];
+	float* ret = (float*) new float[1][7][1][1];
 	BaremetalDNN_toplevel(
 		ret,
 		model["data"].data<float>(),

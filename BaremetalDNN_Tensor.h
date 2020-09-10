@@ -140,19 +140,6 @@ DLTensor conv2d3_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-// tensor: 13 : reshape0
-// will not be used actually// float[1][7]
-float* reshape0 = nullptr;
-const int64_t reshape0_shape[2] = {1,7};
-DLTensor reshape0_tensor = {
-	(void*)reshape0/*data*/, 
-	DLContext({kDLFirmware, 0 /*device_id*/}), 
-	2/*ndim*/, 
-	DLDataType({2, 32, 1}), /*float code*/
-	(int64_t*)reshape0_shape /*shape*/, 
-	nullptr /*strides*/, 
-	0 /*byte_offset*/, 
-};
 TVMValue relu0_tvmval[4];
 relu0_tvmval[0].v_handle = (void*)&data_tensor;
 relu0_tvmval[1].v_handle = (void*)&net0_conv0_weight_tensor;
@@ -177,7 +164,3 @@ conv2d3_tvmval[1].v_handle = (void*)&net0_conv3_weight_tensor;
 conv2d3_tvmval[2].v_handle = (void*)&net0_conv3_bias_tensor;
 conv2d3_tvmval[3].v_handle = (void*)&conv2d3_tensor;
 const int conv2d3_typeid[4] = {3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/};
-TVMValue reshape0_tvmval[2];
-reshape0_tvmval[0].v_handle = (void*)&conv2d3_tensor;
-reshape0_tvmval[1].v_handle = (void*)&reshape0_tensor;
-const int reshape0_typeid[2] = {3 /* handle type id*/,3 /* handle type id*/};
