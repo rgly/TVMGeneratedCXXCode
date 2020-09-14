@@ -25,7 +25,7 @@ void conv2d_reset(TVMValue& stack_value, int arg_num) {
   assert(arg_num == 2);
   auto* arg_ptr = &stack_value;
   void* data_ptr = arg_ptr[0].v_handle;
-  float* ptr = static_cast<float*>(data_ptr);
+  auto* ptr = static_cast<DataTy*>(data_ptr);
   assert(ptr);
 
   // data length
@@ -246,7 +246,7 @@ void pool2d_impl(TVMValue& stack_value, int arg_num) {
     std::cout << "stride: " << stride << "\n";
   }
 
-  const auto window_size = float(kernel_h * kernel_w);
+  const DataTy window_size = kernel_h * kernel_w;
 
   // Real compuatations
   for(int c = 0; c < output_shape.c; ++c) {
@@ -254,7 +254,7 @@ void pool2d_impl(TVMValue& stack_value, int arg_num) {
   for(int w = 0; w < output_shape.w; ++w) {
     const auto Oidx = output_shape.Idx(0, c,h,w, &output_stride);
     // initialize with minimum value
-    float result = (func == "max") ? -FLT_MAX : 0 ;
+    DataTy result = (func == "max") ? -FLT_MAX : 0 ;
     for(int fh = 0; fh < kernel_h; ++fh) {
     for(int fw = 0; fw < kernel_w; ++fw) {
       const auto Ih = (h * stride) + fh;
@@ -371,7 +371,7 @@ void add2d_impl(TVMValue& stack_value, int arg_num) {
 
   // malloc an array of ones
   const size_t max_kernel_size = 600;
-  std::array<float, max_kernel_size> one_array;
+  std::array<DataTy, max_kernel_size> one_array;
   one_array.fill(1);
   auto* ones  = one_array.data(); // get pointer
 
