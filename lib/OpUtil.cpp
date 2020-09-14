@@ -1,11 +1,13 @@
 #include <iostream>
 #include <fstream>
+#include <algorithm>
 #include <iomanip>
 #include <cmath>
 #include <cassert>
 
 #include "OpUtil.h"
 #include "Config.h"
+
 
 // prints all channels
 void printTensor(std::string fs, const ShapeTy shape, const DataTy* data_ptr) {
@@ -102,4 +104,46 @@ std::tuple<const ShapeTy, const ShapeTy> getBoundary(TVMArray& stack) {
   assert(lowerbound.h < upperbound.h);
   assert(lowerbound.w < upperbound.w);
   return {lowerbound, upperbound};
+}
+
+long* cloneArray(long* array, int num) {
+  long* stack_shape = new long[num];
+  std::copy(array, array+num, stack_shape);
+  return stack_shape;
+}
+
+TVMValue* cloneTensorArgs(TVMValue& stack_value, int arg_num, int dl_arg_num) {
+  assert(arg_num >= dl_arg_num);
+  auto* stack_array = static_cast<TVMArray*>(stack_value.v_handle);
+
+  TVMValue* stack_value_new = new TVMValue[arg_num];
+  TVMArray* stack_array_new = new TVMArray[arg_num];
+
+  for (int i = 0; i < dl_arg_num; ++i) {
+    auto ndim = stack_array[i].ndim;
+    stack_array_new[i].data = stack_array[i].data;
+    stack_array_new[i].shape = cloneArray(stack_array[i].shape, ndim);
+    stack_array_new[i].strides = cloneArray(stack_array[i].strides, ndim);
+    stack_array_new[i].ndim = ndim;
+    stack_array_new[i].byte_offset = stack_array[i].byte_offset;
+
+    stack_value_new[i].v_handle = stack_array_new + i;
+  }
+  auto* arg_ptr = &stack_value;
+  for (int i = dl_arg_num; i < arg_num; ++i) {
+    stack_value_new[i].v_handle = arg_ptr[i].v_handle;
+  }
+
+  return stack_value_new;
+}
+
+void freeTensor(TVMValue* stack_value, int dl_arg_num) {
+  auto* stack_array = static_cast<TVMArray*>(stack_value->v_handle);
+  for (int i = 0; i < dl_arg_num; ++i) {
+    delete stack_array[i].shape;
+    delete stack_array[i].strides;
+  }
+
+  delete stack_array;
+  delete stack_value;
 }

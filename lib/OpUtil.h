@@ -17,3 +17,6 @@ std::string Ptr2Str(void* ptr);
 std::tuple<const ShapeTy, const ShapeTy> getBoundaryOrBig(bool IsAnyBig,
          TVMArray& stack);
 std::tuple<const ShapeTy, const ShapeTy> getBoundary(TVMArray& stack);
+
+TVMValue* cloneTensorArgs(TVMValue& stack_value, int arg_num, int dl_arg_num);
+void freeTensor(TVMValue* stack_value, int dl_arg_num);

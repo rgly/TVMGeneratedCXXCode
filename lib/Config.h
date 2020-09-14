@@ -11,3 +11,5 @@ const int precision = 1;
 const double ratio_limit = 0.0001;
 // Set the hard limit of error while comparing results
 const double error_limit = 0.0005;
+// Choose the hardware module support non-blocking execution
+const bool IsBlocking = false;

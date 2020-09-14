@@ -12,6 +12,15 @@
 
 const int boundary_num = 0;
 
+class RegIFS {
+  public:
+  TVMValue *val;
+  int num = 0;
+  bool IsDW;
+  bool IsInit;
+};
+RegIFS conv_reg;
+
 void conv2d_reset(TVMValue& stack_value, int arg_num) {
   assert(arg_num == 2);
   auto* arg_ptr = &stack_value;
@@ -139,26 +148,49 @@ void conv2d_impl(TVMValue& stack_value, int arg_num, const bool IsDW,
 
 }
 
+void conv_wait() {
+  if (!IsBlocking) {
+    assert(conv_reg.num != 0);
+    const int dl_num = 3;
+    assert(conv_reg.num >= dl_num);
+    conv2d_impl(*conv_reg.val, conv_reg.num, conv_reg.IsDW, conv_reg.IsInit);
+    freeTensor(conv_reg.val, dl_num);
+    conv_reg.num = 0;
+  }
+}
+
+void conv2d_sync_impl(TVMValue& stack_value, int arg_num, const bool IsDW,
+                         const bool IsInit) {
+	if (IsBlocking) {
+		conv2d_impl(stack_value, arg_num, IsDW, IsInit);
+	} else {
+		const int arg_num = 3;
+		conv_reg.val = cloneTensorArgs(stack_value, arg_num, arg_num);
+		conv_reg.num = arg_num;
+		conv_reg.IsDW = IsDW;
+		conv_reg.IsInit = IsInit;
+	}
+}
 
 void conv2d(TVMValue& stack_value, int arg_num) {
 	const bool IsDW = false;
 	const bool IsInit = true;
-	conv2d_impl(stack_value, arg_num, IsDW, IsInit);
+	conv2d_sync_impl(stack_value, arg_num, IsDW, IsInit);
 }
 
 void dw_conv2d(TVMValue& stack_value, int arg_num) {
 	const bool IsDW = true;
 	const bool IsInit = true;
-	conv2d_impl(stack_value, arg_num, IsDW, IsInit);
+	conv2d_sync_impl(stack_value, arg_num, IsDW, IsInit);
 }
 
 void conv2d_add(TVMValue& stack_value, int arg_num) {
 	const bool IsDW = false;
 	const bool IsInit = false;
-	conv2d_impl(stack_value, arg_num, IsDW, IsInit);
+	conv2d_sync_impl(stack_value, arg_num, IsDW, IsInit);
 }
 
-void pool2d(TVMValue& stack_value, int arg_num) {
+void pool2d_impl(TVMValue& stack_value, int arg_num) {
   const int inout_num = 2;
   const int kernel_num = 2;
   const int func_num = 1;
@@ -245,7 +277,7 @@ void pool2d(TVMValue& stack_value, int arg_num) {
 }
 
 // proforms AX+B, where A is the input
-void norm2d(TVMValue& stack_value, int arg_num) {
+void norm2d_impl(TVMValue& stack_value, int arg_num) {
   const int inout_num = 4;
   assert(arg_num == inout_num + boundary_num);
   // input data
@@ -327,7 +359,7 @@ void norm2d(TVMValue& stack_value, int arg_num) {
 }
 
 // proforms AX+B, where A is the input
-void add2d(TVMValue& stack_value, int arg_num) {
+void add2d_impl(TVMValue& stack_value, int arg_num) {
   assert(arg_num == 3);
 
   const size_t arg_num_new = 4;
@@ -356,10 +388,10 @@ void add2d(TVMValue& stack_value, int arg_num) {
   (((TVMValue*)stack_value_new)[2].v_handle) = (((TVMArray*)stack_array_new) + 2);
   (((TVMValue*)stack_value_new)[3].v_handle) = (((TVMArray*)stack_array_new) + 3);
 
-  norm2d(((TVMValue*)stack_value_new)[0], 4);
+  norm2d_impl(((TVMValue*)stack_value_new)[0], 4);
 }
 
-void relu2d(TVMValue& stack_value, int arg_num) {
+void relu2d_impl(TVMValue& stack_value, int arg_num) {
   const int inout_num = 2;
   assert(arg_num == inout_num + boundary_num);
   // input data
@@ -417,7 +449,7 @@ void relu2d(TVMValue& stack_value, int arg_num) {
   }
 }
 
-void dma2d(TVMValue& stack_value, int arg_num) {
+void dma2d_impl(TVMValue& stack_value, int arg_num) {
   const int inout_num = 2;
   const int tag_num = 2;
   assert(arg_num >= inout_num + tag_num + boundary_num);
@@ -475,6 +507,10 @@ void dma2d(TVMValue& stack_value, int arg_num) {
   }
 }
 
+void dma2d_sync(TVMValue& stack_value, int arg_num) {
+  dma2d_impl(stack_value, arg_num);
+}
+
 #define HardwareAllocationMethodImp(HW) \
 void* HW##_malloc(unsigned long nbyte) {\
         auto* ptr = malloc(nbyte);\
@@ -486,9 +522,36 @@ int HW##_free(void* ptr) {\
         return 0;\
 }
 
+#define HardwareAsyncMethodImp(HW, dl_num) \
+static RegIFS HW##_reg;\
+void HW##2d(TVMValue& stack_value, int arg_num) {\
+  if (IsBlocking) {\
+    HW##2d_impl(stack_value, arg_num);\
+  } else {\
+    auto* clone_stack_value = cloneTensorArgs(stack_value, arg_num, dl_num);\
+    HW##_reg.val = clone_stack_value;\
+    HW##_reg.num = arg_num;\
+  }\
+}\
+void HW##_wait() {\
+  if (!IsBlocking) {\
+    assert(HW##_reg.num != 0);\
+    HW##2d_impl(*(HW##_reg.val), HW##_reg.num);\
+    freeTensor(HW##_reg.val, dl_num);\
+    HW##_reg.num = 0;\
+  }\
+}
+
+
 HardwareAllocationMethodImp(global)
 HardwareAllocationMethodImp(conv)
 HardwareAllocationMethodImp(relu)
 HardwareAllocationMethodImp(pool)
 HardwareAllocationMethodImp(norm)
+
+HardwareAsyncMethodImp(relu, 2)
+HardwareAsyncMethodImp(pool, 2)
+HardwareAsyncMethodImp(dma, 2)
+HardwareAsyncMethodImp(norm, 4)
+HardwareAsyncMethodImp(add, 3)
 
