@@ -1,4 +1,4 @@
-const int64_t data_shape[4] = {1,13,1,1};
+const int64_t data_shape[4] = {1,18,1,1};
 DLTensor data_tensor = {
 	(void*)data/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -8,7 +8,7 @@ DLTensor data_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv0_weight_shape[4] = {64,13,1,1};
+const int64_t net0_conv0_weight_shape[4] = {800,18,1,1};
 DLTensor net0_conv0_weight_tensor = {
 	(void*)net0_conv0_weight/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -18,7 +18,7 @@ DLTensor net0_conv0_weight_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv0_bias_shape[1] = {64};
+const int64_t net0_conv0_bias_shape[1] = {800};
 DLTensor net0_conv0_bias_tensor = {
 	(void*)net0_conv0_bias/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -29,9 +29,9 @@ DLTensor net0_conv0_bias_tensor = {
 	0 /*byte_offset*/, 
 };
 // tensor: 3 : relu0
-// will not be used actually// float[1][64][1][1]
+// will not be used actually// float[1][800][1][1]
 float* relu0 = nullptr;
-const int64_t relu0_shape[4] = {1,64,1,1};
+const int64_t relu0_shape[4] = {1,800,1,1};
 DLTensor relu0_tensor = {
 	(void*)relu0/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -41,7 +41,7 @@ DLTensor relu0_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv1_weight_shape[4] = {32,64,1,1};
+const int64_t net0_conv1_weight_shape[4] = {800,800,1,1};
 DLTensor net0_conv1_weight_tensor = {
 	(void*)net0_conv1_weight/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -51,7 +51,7 @@ DLTensor net0_conv1_weight_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv1_bias_shape[1] = {32};
+const int64_t net0_conv1_bias_shape[1] = {800};
 DLTensor net0_conv1_bias_tensor = {
 	(void*)net0_conv1_bias/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -62,9 +62,9 @@ DLTensor net0_conv1_bias_tensor = {
 	0 /*byte_offset*/, 
 };
 // tensor: 6 : relu1
-// will not be used actually// float[1][32][1][1]
+// will not be used actually// float[1][800][1][1]
 float* relu1 = nullptr;
-const int64_t relu1_shape[4] = {1,32,1,1};
+const int64_t relu1_shape[4] = {1,800,1,1};
 DLTensor relu1_tensor = {
 	(void*)relu1/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -74,7 +74,7 @@ DLTensor relu1_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv2_weight_shape[4] = {16,32,1,1};
+const int64_t net0_conv2_weight_shape[4] = {600,800,1,1};
 DLTensor net0_conv2_weight_tensor = {
 	(void*)net0_conv2_weight/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -84,7 +84,7 @@ DLTensor net0_conv2_weight_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv2_bias_shape[1] = {16};
+const int64_t net0_conv2_bias_shape[1] = {600};
 DLTensor net0_conv2_bias_tensor = {
 	(void*)net0_conv2_bias/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -95,9 +95,9 @@ DLTensor net0_conv2_bias_tensor = {
 	0 /*byte_offset*/, 
 };
 // tensor: 9 : relu2
-// will not be used actually// float[1][16][1][1]
+// will not be used actually// float[1][600][1][1]
 float* relu2 = nullptr;
-const int64_t relu2_shape[4] = {1,16,1,1};
+const int64_t relu2_shape[4] = {1,600,1,1};
 DLTensor relu2_tensor = {
 	(void*)relu2/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -107,7 +107,7 @@ DLTensor relu2_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-const int64_t net0_conv3_weight_shape[4] = {7,16,1,1};
+const int64_t net0_conv3_weight_shape[4] = {7,600,1,1};
 DLTensor net0_conv3_weight_tensor = {
 	(void*)net0_conv3_weight/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
@@ -127,16 +127,16 @@ DLTensor net0_conv3_bias_tensor = {
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
-// tensor: 12 : conv2d3
+// tensor: 12 : relu3
 // will not be used actually// float[1][7][1][1]
-float* conv2d3 = nullptr;
-const int64_t conv2d3_shape[4] = {1,7,1,1};
-DLTensor conv2d3_tensor = {
-	(void*)conv2d3/*data*/, 
+float* relu3 = nullptr;
+const int64_t relu3_shape[4] = {1,7,1,1};
+DLTensor relu3_tensor = {
+	(void*)relu3/*data*/, 
 	DLContext({kDLFirmware, 0 /*device_id*/}), 
 	4/*ndim*/, 
 	DLDataType({2, 32, 1}), /*float code*/
-	(int64_t*)conv2d3_shape /*shape*/, 
+	(int64_t*)relu3_shape /*shape*/, 
 	nullptr /*strides*/, 
 	0 /*byte_offset*/, 
 };
@@ -158,9 +158,9 @@ relu2_tvmval[1].v_handle = (void*)&net0_conv2_weight_tensor;
 relu2_tvmval[2].v_handle = (void*)&net0_conv2_bias_tensor;
 relu2_tvmval[3].v_handle = (void*)&relu2_tensor;
 const int relu2_typeid[4] = {3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/};
-TVMValue conv2d3_tvmval[4];
-conv2d3_tvmval[0].v_handle = (void*)&relu2_tensor;
-conv2d3_tvmval[1].v_handle = (void*)&net0_conv3_weight_tensor;
-conv2d3_tvmval[2].v_handle = (void*)&net0_conv3_bias_tensor;
-conv2d3_tvmval[3].v_handle = (void*)&conv2d3_tensor;
-const int conv2d3_typeid[4] = {3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/};
+TVMValue relu3_tvmval[4];
+relu3_tvmval[0].v_handle = (void*)&relu2_tensor;
+relu3_tvmval[1].v_handle = (void*)&net0_conv3_weight_tensor;
+relu3_tvmval[2].v_handle = (void*)&net0_conv3_bias_tensor;
+relu3_tvmval[3].v_handle = (void*)&relu3_tensor;
+const int relu3_typeid[4] = {3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/,3 /* handle type id*/};
